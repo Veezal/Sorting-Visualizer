@@ -1,44 +1,35 @@
-async function insertion(){
-    //console.log('In insertion()');
-    const ele = document.querySelectorAll(".oneBar");
-    // color
-    ele[0].style.background = 'green';
-    for(let i = 1; i < ele.length; i++){
-        //console.log('In ith loop');
-        let j = i - 1;
-        let key = ele[i].style.height;
-        // color
-        ele[i].style.background = 'blue';
+/**
+ * Insertion sort: shifts larger elements right and drops the held key into
+ * place. O(n^2) worst case, close to O(n) on nearly-sorted input.
+ */
 
-        await waitforme(delay);
+"use strict";
 
-        while(j >= 0 && (parseInt(ele[j].style.height) > parseInt(key))){
-            //console.log('In while loop');
-            // color
-            ele[j].style.background = 'blue';
-            ele[j + 1].style.height = ele[j].style.height;
-            j--;
+async function insertion() {
+  const bars = document.querySelectorAll(".oneBar");
+  bars[0].style.background = COLOR.sorted;
 
-            await waitforme(delay);
+  for (let i = 1; i < bars.length; i += 1) {
+    const key = barHeight(bars[i]);
+    let j = i - 1;
 
-            // color
-            for(let k = i; k >= 0; k--){
-                ele[k].style.background = 'green';
-            }
-        }
-        ele[j + 1].style.height = key;
-        // color
-        ele[i].style.background = 'green';
+    bars[i].style.background = COLOR.pivot;
+    await waitforme(delay);
+
+    while (j >= 0 && barHeight(bars[j]) > key) {
+      bars[j].style.background = COLOR.comparing;
+      bars[j + 1].style.height = bars[j].style.height;
+      await waitforme(delay);
+      bars[j].style.background = COLOR.sorted;
+      j -= 1;
     }
+
+    bars[j + 1].style.height = `${key}px`;
+    bars[j + 1].style.background = COLOR.sorted;
+    bars[i].style.background = COLOR.sorted;
+  }
 }
 
-const inSortbtn = document.querySelector(".insertion");
-inSortbtn.addEventListener('click', async function(){
-    disableSortingBtn();
-    disableSizeSlider();
-    //disableNewArrayBtn();
-    await insertion();
-    enableSortingBtn();
-    enableSizeSlider();
-    //enableNewArrayBtn();
-});
+document
+  .querySelector(".insertion")
+  .addEventListener("click", () => runSort(insertion));

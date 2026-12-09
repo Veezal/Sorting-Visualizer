@@ -1,35 +1,45 @@
-async function bubble(){
-    //console.log('In bubble()');
-    const ele = document.querySelectorAll(".oneBar");
-    //console.log(ele.lenght);
-      for(let i = 0; i < ele.length-1; i++){
-        //console.log('In ith loop');
-        for(let j = 0; j < ele.length-i-1; j++){
-            //console.log('In jth loop');
-            ele[j].style.background = '#DC7138';
-            ele[j+1].style.background = '#DC7138';
-            if(parseInt(ele[j].style.height) > parseInt(ele[j+1].style.height)){
-               // console.log('In if condition');
-                await waitforme(delay); 
-              //await new Promise(resolve => setTimeout(() => {resolve()}, 260));              
-                swap(ele[j], ele[j+1]);          
-            }
-            ele[j].style.background = 'cyan';
-            ele[j+1].style.background = 'cyan';
-        }
-        ele[ele.length-1-i].style.background = 'green';
+/**
+ * Bubble sort: O(n^2), with early exit when a pass makes no swaps (O(n) best
+ * case). The largest remaining element settles at the end of each pass.
+ */
+
+"use strict";
+
+async function bubble() {
+  const bars = document.querySelectorAll(".oneBar");
+
+  for (let i = 0; i < bars.length - 1; i += 1) {
+    let swapped = false;
+
+    for (let j = 0; j < bars.length - i - 1; j += 1) {
+      bars[j].style.background = COLOR.comparing;
+      bars[j + 1].style.background = COLOR.comparing;
+      await waitforme(delay);
+
+      if (barHeight(bars[j]) > barHeight(bars[j + 1])) {
+        swap(bars[j], bars[j + 1]);
+        swapped = true;
+        await waitforme(delay);
+      }
+
+      bars[j].style.background = COLOR.default;
+      bars[j + 1].style.background = COLOR.default;
     }
-     ele[0].style.background = 'green';
+
+    bars[bars.length - 1 - i].style.background = COLOR.sorted;
+
+    // No swaps in a full pass means the rest is already sorted.
+    if (!swapped) {
+      for (let k = 0; k < bars.length - i - 1; k += 1) {
+        bars[k].style.background = COLOR.sorted;
+      }
+      return;
+    }
+  }
+
+  bars[0].style.background = COLOR.sorted;
 }
 
-const bubSortbtn = document.querySelector(".bubble");
-bubSortbtn.addEventListener('click', async function(){
-    disableSortingBtn();
-    disableSizeSlider();
-    //disableNewArrayBtn();
-    await bubble();
-    enableSortingBtn();
-    enableSizeSlider();
-    //enableNewArrayBtn();
-});
-
+document
+  .querySelector(".bubble")
+  .addEventListener("click", () => runSort(bubble));

@@ -1,120 +1,85 @@
-//let delay = 30;
-async function merge(ele, low, mid, high){
-    //console.log('In merge()');
-    //console.log(`low=${low}, mid=${mid}, high=${high}`);
-    const n1 = mid - low + 1;
-    const n2 = high - mid;
-    //console.log(`n1=${n1}, n2=${n2}`);
-    let left = new Array(n1);
-    let right = new Array(n2);
+/**
+ * Merge sort: O(n log n) in every case, O(n) extra space, stable.
+ * Left run orange, right run yellow, merged output light green.
+ */
 
-    for(let i = 0; i < n1; i++){
-        await waitforme(delay);
-       // console.log('In merge left loop');
-       // console.log(ele[low + i].style.height + ' at ' + (low+i));
-        // color
-        ele[low + i].style.background = 'orange';
-        left[i] = ele[low + i].style.height;
-    }
-    for(let i = 0; i < n2; i++){
-        await waitforme(delay);
-        //console.log('In merge right loop');
-        //console.log(ele[mid + 1 + i].style.height + ' at ' + (mid+1+i));
-        // color
-        ele[mid + 1 + i].style.background = 'yellow';
-        right[i] = ele[mid + 1 + i].style.height;
-    }
+"use strict";
+
+async function merge(bars, low, mid, high) {
+  const leftSize = mid - low + 1;
+  const rightSize = high - mid;
+
+  const left = new Array(leftSize);
+  const right = new Array(rightSize);
+
+  for (let i = 0; i < leftSize; i += 1) {
     await waitforme(delay);
-    let i = 0, j = 0, k = low;
-    while(i < n1 && j < n2){
-        await waitforme(delay);
-        console.log('In merge while loop');
-        console.log(parseInt(left[i]), parseInt(right[j]));
-        
-        // To add color for which two r being compared for merging
-        
-        if(parseInt(left[i]) <= parseInt(right[j])){
-            console.log('In merge while loop if');
-            // color
-            if((n1 + n2) === ele.length){
-                ele[k].style.background = 'green';
-            }
-            else{
-                ele[k].style.background = 'lightgreen';
-            }
-            
-            ele[k].style.height = left[i];
-            i++;
-            k++;
-        }
-        else{
-            console.log('In merge while loop else');
-            // color
-            if((n1 + n2) === ele.length){
-                ele[k].style.background = 'green';
-            }
-            else{
-                ele[k].style.background = 'lightgreen';
-            } 
-            ele[k].style.height = right[j];
-            j++;
-            k++;
-        }
+    bars[low + i].style.background = COLOR.comparing;
+    left[i] = bars[low + i].style.height;
+  }
+
+  for (let i = 0; i < rightSize; i += 1) {
+    await waitforme(delay);
+    bars[mid + 1 + i].style.background = "yellow";
+    right[i] = bars[mid + 1 + i].style.height;
+  }
+
+  // True only for the merge that spans the entire array.
+  const isFinalMerge = low === 0 && high === bars.length - 1;
+  const mergedColor = isFinalMerge ? COLOR.sorted : "lightgreen";
+
+  let i = 0;
+  let j = 0;
+  let k = low;
+
+  while (i < leftSize && j < rightSize) {
+    await waitforme(delay);
+    bars[k].style.background = mergedColor;
+    // <= keeps equal elements in their original relative order, which is what
+    // makes merge sort a stable sort.
+    if (parseInt(left[i], 10) <= parseInt(right[j], 10)) {
+      bars[k].style.height = left[i];
+      i += 1;
+    } else {
+      bars[k].style.height = right[j];
+      j += 1;
     }
-    while(i < n1){
-        await waitforme(delay);
-        console.log("In while if n1 is left");
-        // color
-        if((n1 + n2) === ele.length){
-            ele[k].style.background = 'green';
-        }
-        else{
-            ele[k].style.background = 'lightgreen';
-        }
-        ele[k].style.height = left[i];
-        i++;
-        k++;
-    }
-    while(j < n2){
-        await waitforme(delay);
-        console.log("In while if n2 is left");
-        // color
-        if((n1 + n2) === ele.length){
-            ele[k].style.background = 'green';
-        }
-        else{
-            ele[k].style.background = 'lightgreen';
-        }
-        ele[k].style.height = right[j];
-        j++;
-        k++;
-    }
+    k += 1;
+  }
+
+  while (i < leftSize) {
+    await waitforme(delay);
+    bars[k].style.background = mergedColor;
+    bars[k].style.height = left[i];
+    i += 1;
+    k += 1;
+  }
+
+  while (j < rightSize) {
+    await waitforme(delay);
+    bars[k].style.background = mergedColor;
+    bars[k].style.height = right[j];
+    j += 1;
+    k += 1;
+  }
 }
 
-async function mergeSort(ele, l, r){
-    console.log('In mergeSort()');
-    if(l >= r){
-        console.log(`return cause just 1 elemment l=${l}, r=${r}`);
-        return;
-    }
-    const m = l + Math.floor((r - l) / 2);
-    //console.log(`left=${l} mid=${m} right=${r}`, typeof(m));
-    await mergeSort(ele, l, m);
-    await mergeSort(ele, m + 1, r);
-    await merge(ele, l, m, r);
+async function mergeSort(bars, left, right) {
+  if (left >= right) return;
+  // Written as left + (right - left) / 2 rather than (left + right) / 2; the
+  // latter can overflow in fixed-width integer languages.
+  const mid = left + Math.floor((right - left) / 2);
+  await mergeSort(bars, left, mid);
+  await mergeSort(bars, mid + 1, right);
+  await merge(bars, left, mid, right);
 }
 
-const mergeSortbtn = document.querySelector(".merge");
-mergeSortbtn.addEventListener('click', async function(){
-    let ele = document.querySelectorAll('.oneBar');
-    let l = 0;
-    let r = parseInt(ele.length) - 1;
-    disableSortingBtn();
-    disableSizeSlider();
-    //disableNewArrayBtn();
-    await mergeSort(ele, l, r);
-    enableSortingBtn();
-    enableSizeSlider();
-    //enableNewArrayBtn();
-});
-
+document.querySelector(".merge").addEventListener("click", () =>
+  runSort(async () => {
+    const bars = document.querySelectorAll(".oneBar");
+    await mergeSort(bars, 0, bars.length - 1);
+    bars.forEach((bar) => {
+      bar.style.background = COLOR.sorted;
+    });
+  })
+);

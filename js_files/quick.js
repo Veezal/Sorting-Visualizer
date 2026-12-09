@@ -1,78 +1,67 @@
+/**
+ * Quick sort with Lomuto partitioning (last element as pivot).
+ * O(n log n) on average, O(n^2) on already-sorted input.
+ * Finalised pivot positions are tracked in a Set so they stay green.
+ */
 
-async function partitionLomuto(ele, l, r){
-    console.log('In partitionLomuto()');
-    let i = l - 1;
-    // color pivot element
-    ele[r].style.background = 'red';
-    for(let j = l; j <= r - 1; j++){
-        console.log('In partitionLomuto for j');
-        // color current element
-        ele[j].style.background = 'yellow';
-        // pauseChamp
-        await waitforme(delay);
+"use strict";
 
-        if(parseInt(ele[j].style.height) < parseInt(ele[r].style.height)){
-            console.log('In partitionLomuto for j if');
-            i++;
-            swap(ele[i], ele[j]);
-            // color 
-            ele[i].style.background = 'orange';
-            if(i != j) ele[j].style.background = 'orange';
-            // pauseChamp
-            await waitforme(delay);
-        }
-        else{
-            // color if not less than pivot
-            ele[j].style.background = 'pink';
-        }
-    }
-    i++; 
-    // pauseChamp
+async function partitionLomuto(bars, low, high, placed) {
+  let i = low - 1;
+  bars[high].style.background = COLOR.pivot;
+
+  for (let j = low; j <= high - 1; j += 1) {
+    bars[j].style.background = "yellow";
     await waitforme(delay);
-    swap(ele[i], ele[r]); // pivot height one
-    console.log(`i = ${i}`, typeof(i));
-    // color
-    ele[r].style.background = 'pink';
-    ele[i].style.background = 'green';
 
-    // pauseChamp
-    await waitforme(delay);
-    
-    // color
-    for(let k = 0; k < ele.length; k++){
-        if(ele[k].style.background != 'green')
-            ele[k].style.background = 'cyan';
+    if (barHeight(bars[j]) < barHeight(bars[high])) {
+      i += 1;
+      swap(bars[i], bars[j]);
+      bars[i].style.background = COLOR.comparing;
+      if (i !== j) bars[j].style.background = COLOR.comparing;
+      await waitforme(delay);
+    } else {
+      bars[j].style.background = "pink";
     }
+  }
 
-    return i;
+  i += 1;
+  await waitforme(delay);
+  swap(bars[i], bars[high]);
+
+  // The pivot is now in its final sorted position.
+  placed.add(i);
+  bars[high].style.background = "pink";
+  bars[i].style.background = COLOR.sorted;
+  await waitforme(delay);
+
+  // Reset working colours, preserving bars known to be finally placed.
+  for (let k = 0; k < bars.length; k += 1) {
+    if (!placed.has(k)) bars[k].style.background = COLOR.default;
+  }
+
+  return i;
 }
 
-async function quickSort(ele, l, r){
-    console.log('In quickSort()', `l=${l} r=${r}`, typeof(l), typeof(r));
-    if(l < r){
-        let pivot_index = await partitionLomuto(ele, l, r);
-        await quickSort(ele, l, pivot_index - 1);
-        await quickSort(ele, pivot_index + 1, r);
-    }
-    else{
-        if(l >= 0 && r >= 0 && l <ele.length && r <ele.length){
-            ele[r].style.background = 'green';
-            ele[l].style.background = 'green';
-        }
-    }
+async function quickSort(bars, low, high, placed) {
+  if (low < high) {
+    const pivotIndex = await partitionLomuto(bars, low, high, placed);
+    await quickSort(bars, low, pivotIndex - 1, placed);
+    await quickSort(bars, pivotIndex + 1, high, placed);
+  } else if (low === high) {
+    // A single-element range is sorted by definition.
+    placed.add(low);
+    bars[low].style.background = COLOR.sorted;
+  }
 }
 
-
-const quickSortbtn = document.querySelector(".quick");
-quickSortbtn.addEventListener('click', async function(){
-    let ele = document.querySelectorAll('.oneBar');
-    let l = 0;
-    let r = ele.length - 1;
-    disableSortingBtn();
-    disableSizeSlider();
-    //disableNewArrayBtn();
-    await quickSort(ele, l, r);
-    enableSortingBtn();
-    enableSizeSlider();
-    //enableNewArrayBtn();
-});
+document.querySelector(".quick").addEventListener("click", () =>
+  runSort(async () => {
+    const bars = document.querySelectorAll(".oneBar");
+    const placed = new Set();
+    await quickSort(bars, 0, bars.length - 1, placed);
+    bars.forEach((bar) => {
+      bar.style.background = COLOR.sorted;
+    });
+  })
+);
